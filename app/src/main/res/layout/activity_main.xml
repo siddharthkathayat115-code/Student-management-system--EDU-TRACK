@@ -128,6 +128,33 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Remember Me Checkbox -->
+            <CheckBox
+                android:id="@+id/cbRememberMe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_gravity="start"
+                android:buttonTint="#263F70"
+                android:text="Remember Me"
+                android:textColor="#52627A"
+                android:textSize="14sp" />
+
+            <!-- Forgot Password -->
+            <TextView
+                android:id="@+id/tvForgotPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="end"
+                android:text="Forgot Password?"
+                android:textColor="#263F70"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp" />
+
         </LinearLayout>
 
     </ScrollView>
