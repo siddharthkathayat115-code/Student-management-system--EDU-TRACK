@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -12,8 +11,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        android:clipToPadding="false">
+        android:fillViewport="true">
 
         <LinearLayout
             android:id="@+id/loginContent"
@@ -23,16 +21,37 @@
             android:gravity="center_horizontal"
             android:padding="28dp">
 
+            <ImageView
+                android:id="@+id/ivLogo"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_marginTop="35dp"
+                android:background="@drawable/bg_logo_circle"
+                android:padding="18dp"
+                android:src="@drawable/ic_graduation_cap"
+                android:scaleType="fitCenter"
+                android:contentDescription="EduTrack logo" />
+
+            <TextView
+                android:id="@+id/tvAppName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="EduTrack"
+                android:textColor="#172B4D"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/tvWelcome"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="70dp"
+                android:layout_marginTop="35dp"
                 android:text="Welcome Back!"
                 android:textColor="#172B4D"
                 android:textSize="30sp"
                 android:textStyle="bold"
-                android:gravity="center"/>
+                android:gravity="center" />
 
             <TextView
                 android:id="@+id/tvSubtitle"
@@ -42,10 +61,9 @@
                 android:text="Sign in to continue to your account"
                 android:textColor="#718096"
                 android:textSize="15sp"
-                android:gravity="center"/>
+                android:gravity="center" />
 
         </LinearLayout>
-
     </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
