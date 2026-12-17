@@ -1,8 +1,8 @@
+
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F5F7FC"
@@ -14,105 +14,83 @@
         android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/loginContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center_horizontal"
             android:padding="28dp">
 
-            <!-- EduTrack Logo -->
             <ImageView
-                android:id="@+id/ivLogo"
                 android:layout_width="76dp"
                 android:layout_height="76dp"
                 android:layout_marginTop="35dp"
                 android:background="@drawable/bg_logo_circle"
-                android:padding="18dp"
+                android:padding="12dp"
                 android:src="@drawable/ic_graduation_cap"
-                android:scaleType="fitCenter"
-                android:contentDescription="EduTrack logo" />
+                android:contentDescription="EduTrack Logo" />
 
-            <!-- App Name -->
             <TextView
-                android:id="@+id/tvAppName"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="EduTrack"
-                android:textColor="#172B4D"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <!-- Welcome Heading -->
-            <TextView
-                android:id="@+id/tvWelcome"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="35dp"
-                android:text="Welcome Back!"
-                android:textColor="#172B4D"
-                android:textSize="30sp"
+                android:textColor="#263F70"
+                android:textSize="28sp"
                 android:textStyle="bold"
                 android:gravity="center" />
 
-            <!-- Subtitle -->
             <TextView
-                android:id="@+id/tvSubtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Sign in to continue to your account"
-                android:textColor="#718096"
-                android:textSize="15sp"
+                android:layout_marginTop="28dp"
+                android:text="Welcome Back!"
+                android:textColor="#172B4D"
+                android:textSize="26sp"
+                android:textStyle="bold"
                 android:gravity="center" />
 
-            <!-- Email Label -->
             <TextView
-                android:id="@+id/tvEmailLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Sign in to continue to your account"
+                android:textColor="#718096"
+                android:textSize="14sp"
+                android:gravity="center" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="35dp"
                 android:text="Email Address"
-                android:textColor="#172B4D"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textColor="#263F70"
+                android:textStyle="bold"
+                android:textSize="14sp" />
 
-            <!-- Email Input -->
             <EditText
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="10dp"
-                android:background="@android:drawable/edit_text"
-                android:hint="Enter your email address"
+                android:layout_marginTop="8dp"
+                android:hint="Enter your email"
                 android:inputType="textEmailAddress"
                 android:padding="14dp"
-                android:textColor="#172B4D"
-                android:textColorHint="#9AA5B5"
-                android:textSize="15sp"
-                android:singleLine="true" />
+                android:backgroundTint="#263F70" />
 
-            <!-- Password Label -->
             <TextView
-                android:id="@+id/tvPasswordLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="20dp"
                 android:text="Password"
-                android:textColor="#172B4D"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textColor="#263F70"
+                android:textStyle="bold"
+                android:textSize="14sp" />
 
-            <!-- Password Input with Visibility Toggle -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:boxBackgroundMode="outline"
-                app:boxStrokeColor="#263F70"
-                app:hintEnabled="false"
+                android:layout_marginTop="8dp"
                 app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -121,42 +99,69 @@
                     android:layout_height="56dp"
                     android:hint="Enter your password"
                     android:inputType="textPassword"
-                    android:singleLine="true"
-                    android:padding="14dp"
-                    android:textColor="#172B4D"
-                    android:textSize="15sp" />
+                    android:padding="14dp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Remember Me Checkbox -->
-            <CheckBox
-                android:id="@+id/cbRememberMe"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_gravity="start"
-                android:buttonTint="#263F70"
-                android:text="Remember Me"
-                android:textColor="#52627A"
-                android:textSize="14sp" />
-
-            <!-- Forgot Password -->
-            <TextView
-                android:id="@+id/tvForgotPassword"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="end"
-                android:text="Forgot Password?"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <CheckBox
+                    android:id="@+id/cbRememberMe"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Remember Me"
+                    android:textColor="#526078"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvForgotPassword"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Forgot Password?"
+                    android:textColor="#263F70"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnLogin"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="25dp"
+                android:text="Login"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#263F70"
+                android:textAllCaps="false" />
+
+            <TextView
+                android:id="@+id/tvCreateAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Don't have an account? Register"
                 android:textColor="#263F70"
+                android:textSize="15sp"
+                android:gravity="center"
+                android:padding="10dp" />
+
+            <TextView
+                android:id="@+id/tvContactAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Contact Administrator"
+                android:textColor="#718096"
                 android:textSize="14sp"
-                android:textStyle="bold"
-                android:clickable="true"
-                android:focusable="true"
+                android:gravity="center"
                 android:padding="8dp" />
 
         </LinearLayout>
-
     </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
