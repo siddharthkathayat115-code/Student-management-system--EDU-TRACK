@@ -1,5 +1,6 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -75,8 +76,7 @@
                 android:text="Email Address"
                 android:textColor="#172B4D"
                 android:textSize="14sp"
-                android:textStyle="bold"
-                android:gravity="start" />
+                android:textStyle="bold" />
 
             <!-- Email Input -->
             <EditText
@@ -92,6 +92,41 @@
                 android:textColorHint="#9AA5B5"
                 android:textSize="15sp"
                 android:singleLine="true" />
+
+            <!-- Password Label -->
+            <TextView
+                android:id="@+id/tvPasswordLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="Password"
+                android:textColor="#172B4D"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Password Input with Visibility Toggle -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:boxBackgroundMode="outline"
+                app:boxStrokeColor="#263F70"
+                app:hintEnabled="false"
+                app:endIconMode="password_toggle">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:hint="Enter your password"
+                    android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:padding="14dp"
+                    android:textColor="#172B4D"
+                    android:textSize="15sp" />
+
+            </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
 
