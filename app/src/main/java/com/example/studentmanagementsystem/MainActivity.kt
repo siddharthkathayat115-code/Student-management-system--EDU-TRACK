@@ -1,3 +1,4 @@
+
 package com.example.studentmanagementsystem
 
 import android.content.Intent
@@ -31,12 +32,9 @@ class MainActivity : AppCompatActivity() {
         val etPassword = findViewById<EditText>(R.id.etPassword)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
         val cbRememberMe = findViewById<CheckBox>(R.id.cbRememberMe)
-        val tvForgotPassword =
-            findViewById<TextView>(R.id.tvForgotPassword)
-        val tvCreateAccount =
-            findViewById<TextView>(R.id.tvCreateAccount)
-        val tvContactAdmin =
-            findViewById<TextView>(R.id.tvContactAdmin)
+        val tvForgotPassword = findViewById<TextView>(R.id.tvForgotPassword)
+        val tvCreateAccount = findViewById<TextView>(R.id.tvCreateAccount)
+        val tvContactAdmin = findViewById<TextView>(R.id.tvContactAdmin)
 
         // Restore Remember Me preference
         cbRememberMe.isChecked =
@@ -171,6 +169,15 @@ class MainActivity : AppCompatActivity() {
                                 showMessage(
                                     "Login successful! Welcome to EduTrack."
                                 )
+
+                                // Open Student List
+                                val intent = Intent(
+                                    this,
+                                    StudentListActivity::class.java
+                                )
+
+                                startActivity(intent)
+                                finish()
 
                             } else {
                                 showMessage(
