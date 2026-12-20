@@ -1,5 +1,5 @@
 package com.example.studentmanagementsystem
-import android.content.Intent
+
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
@@ -8,6 +8,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserProfileChangeRequest
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -83,33 +84,61 @@ class RegisterActivity : AppCompatActivity() {
                     auth.createUserWithEmailAndPassword(email, password)
                         .addOnCompleteListener { task ->
 
-                            btnRegister.isEnabled = true
-                            btnRegister.text = "Register"
-
                             if (task.isSuccessful) {
 
                                 val user = auth.currentUser
 
-                                val profileUpdates =
-                                    com.google.firebase.auth.UserProfileChangeRequest.Builder()
-                                        .setDisplayName(fullName)
-                                        .build()
+                                if (user != null) {
 
-                                user?.updateProfile(profileUpdates)
-                                    ?.addOnCompleteListener {
+                                    val profileUpdates =
+                                        UserProfileChangeRequest.Builder()
+                                            .setDisplayName(fullName)
+                                            .build()
 
-                                        auth.signOut()
+                                    user.updateProfile(profileUpdates)
+                                        .addOnCompleteListener { profileTask ->
 
-                                        Toast.makeText(
-                                            this,
-                                            "Account created successfully! Please log in.",
-                                            Toast.LENGTH_LONG
-                                        ).show()
+                                            btnRegister.isEnabled = true
+                                            btnRegister.text = "Register"
 
-                                        finish()
-                                    }
+                                            if (profileTask.isSuccessful) {
+
+                                                auth.signOut()
+
+                                                Toast.makeText(
+                                                    this,
+                                                    "Account created successfully! Please log in.",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+
+                                                finish()
+
+                                            } else {
+
+                                                Toast.makeText(
+                                                    this,
+                                                    "Account created, but profile update failed. Please contact support.",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                        }
+
+                                } else {
+                                    btnRegister.isEnabled = true
+                                    btnRegister.text = "Register"
+
+                                    Toast.makeText(
+                                        this,
+                                        "Account created, but user details could not be loaded.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
 
                             } else {
+
+                                btnRegister.isEnabled = true
+                                btnRegister.text = "Register"
+
                                 Toast.makeText(
                                     this,
                                     task.exception?.localizedMessage

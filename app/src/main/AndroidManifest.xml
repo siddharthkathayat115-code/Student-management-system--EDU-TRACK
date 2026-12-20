@@ -22,7 +22,22 @@
             android:name=".AddStudentActivity"
             android:exported="false" />
 
-        <!-- Login Screen -->
+        <!-- Edit Student Screen -->
+        <activity
+            android:name=".EditStudentActivity"
+            android:exported="false" />
+
+        <!-- Student Details Screen -->
+        <activity
+            android:name=".StudentDetailsActivity"
+            android:exported="false" />
+
+        <!-- Student List Screen -->
+        <activity
+            android:name=".StudentListActivity"
+            android:exported="false" />
+
+        <!-- Login Screen (Launcher Activity) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
