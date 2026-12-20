@@ -17,6 +17,11 @@
             android:name=".RegisterActivity"
             android:exported="false" />
 
+        <!-- Add Student Screen -->
+        <activity
+            android:name=".AddStudentActivity"
+            android:exported="false" />
+
         <!-- Login Screen -->
         <activity
             android:name=".MainActivity"
