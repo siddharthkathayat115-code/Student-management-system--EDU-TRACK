@@ -35,6 +35,7 @@
                 android:textColor="#DCE7FF"
                 android:textSize="14sp"
                 android:layout_marginTop="4dp" />
+
         </LinearLayout>
 
         <!-- Welcome -->
@@ -57,9 +58,10 @@
             android:textColor="#778399"
             android:textSize="14sp"
             android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:layout_marginTop="5dp" />
 
-        <!-- Statistics -->
+        <!-- Overview -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -75,8 +77,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginHorizontal="20dp">
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp">
 
+            <!-- Total Students -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="115dp"
@@ -108,9 +112,11 @@
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp" />
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Registered Users -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="115dp"
@@ -142,8 +148,10 @@
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp" />
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
 
         <!-- Management -->
@@ -158,11 +166,13 @@
             android:layout_marginTop="26dp"
             android:layout_marginBottom="12dp" />
 
+        <!-- Manage Students -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardManageStudents"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:layout_marginBottom="12dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
@@ -170,18 +180,21 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="👨‍🎓  Manage Students"
+                android:text="Manage Students"
                 android:textColor="#172B4D"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:padding="20dp" />
+
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Add Student -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardAddStudent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:layout_marginBottom="12dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
@@ -189,18 +202,21 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="➕  Add New Student"
+                android:text="Add New Student"
                 android:textColor="#172B4D"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:padding="20dp" />
+
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Attendance -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardAttendanceAdmin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:layout_marginBottom="12dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
@@ -208,18 +224,21 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📅  Attendance Management"
+                android:text="Attendance Management"
                 android:textColor="#172B4D"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:padding="20dp" />
+
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Notices -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardNoticesAdmin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:layout_marginBottom="20dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
@@ -227,11 +246,12 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📢  Notices & Announcements"
+                android:text="Notices and Announcements"
                 android:textColor="#172B4D"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:padding="20dp" />
+
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Logout -->
@@ -239,7 +259,8 @@
             android:id="@+id/btnAdminLogout"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginHorizontal="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:text="Logout"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -247,4 +268,5 @@
             app:backgroundTint="#D94848" />
 
     </LinearLayout>
+
 </ScrollView>
