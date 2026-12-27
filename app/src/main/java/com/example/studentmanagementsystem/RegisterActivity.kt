@@ -9,31 +9,31 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.firestore.FirebaseFirestore
 
 class RegisterActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
+    private lateinit var db: FirebaseFirestore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
 
         auth = FirebaseAuth.getInstance()
+        db = FirebaseFirestore.getInstance()
 
         val etFullName = findViewById<EditText>(R.id.etFullName)
         val etEmail = findViewById<EditText>(R.id.etRegisterEmail)
         val etPassword = findViewById<EditText>(R.id.etRegisterPassword)
         val etConfirmPassword = findViewById<EditText>(R.id.etConfirmPassword)
-
         val btnRegister = findViewById<Button>(R.id.btnRegister)
         val tvBackToLogin = findViewById<TextView>(R.id.tvBackToLogin)
 
-        // Return to Login Screen
         tvBackToLogin.setOnClickListener {
             finish()
         }
 
-        // Firebase Registration
         btnRegister.setOnClickListener {
 
             val fullName = etFullName.text.toString().trim()
@@ -55,11 +55,6 @@ class RegisterActivity : AppCompatActivity() {
                 !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
                     etEmail.error = "Please enter a valid email"
                     etEmail.requestFocus()
-                }
-
-                password.isEmpty() -> {
-                    etPassword.error = "Please enter a password"
-                    etPassword.requestFocus()
                 }
 
                 password.length < 6 -> {
@@ -88,67 +83,77 @@ class RegisterActivity : AppCompatActivity() {
 
                                 val user = auth.currentUser
 
-                                if (user != null) {
-
-                                    val profileUpdates =
-                                        UserProfileChangeRequest.Builder()
-                                            .setDisplayName(fullName)
-                                            .build()
-
-                                    user.updateProfile(profileUpdates)
-                                        .addOnCompleteListener { profileTask ->
-
-                                            btnRegister.isEnabled = true
-                                            btnRegister.text = "Register"
-
-                                            if (profileTask.isSuccessful) {
-
-                                                auth.signOut()
-
-                                                Toast.makeText(
-                                                    this,
-                                                    "Account created successfully! Please log in.",
-                                                    Toast.LENGTH_LONG
-                                                ).show()
-
-                                                finish()
-
-                                            } else {
-
-                                                Toast.makeText(
-                                                    this,
-                                                    "Account created, but profile update failed. Please contact support.",
-                                                    Toast.LENGTH_LONG
-                                                ).show()
-                                            }
-                                        }
-
-                                } else {
-                                    btnRegister.isEnabled = true
-                                    btnRegister.text = "Register"
-
-                                    Toast.makeText(
-                                        this,
-                                        "Account created, but user details could not be loaded.",
-                                        Toast.LENGTH_LONG
-                                    ).show()
+                                if (user == null) {
+                                    finishRegistrationButton(btnRegister)
+                                    showMessage("Account created, but user details could not be loaded.")
+                                    return@addOnCompleteListener
                                 }
 
+                                val profileUpdates =
+                                    UserProfileChangeRequest.Builder()
+                                        .setDisplayName(fullName)
+                                        .build()
+
+                                user.updateProfile(profileUpdates)
+                                    .addOnCompleteListener { profileTask ->
+
+                                        if (!profileTask.isSuccessful) {
+                                            finishRegistrationButton(btnRegister)
+                                            showMessage("Profile update failed. Please contact support.")
+                                            return@addOnCompleteListener
+                                        }
+
+                                        val userData = hashMapOf(
+                                            "uid" to user.uid,
+                                            "fullName" to fullName,
+                                            "email" to email,
+                                            "role" to "student"
+                                        )
+
+                                        db.collection("users")
+                                            .document(user.uid)
+                                            .set(userData)
+                                            .addOnSuccessListener {
+
+                                                auth.signOut()
+                                                finishRegistrationButton(btnRegister)
+
+                                                showMessage(
+                                                    "Account created successfully! Please log in."
+                                                )
+
+                                                finish()
+                                            }
+                                            .addOnFailureListener { exception ->
+
+                                                finishRegistrationButton(btnRegister)
+
+                                                showMessage(
+                                                    "Account created, but user profile could not be saved: ${exception.localizedMessage}"
+                                                )
+                                            }
+                                    }
+
                             } else {
+                                finishRegistrationButton(btnRegister)
 
-                                btnRegister.isEnabled = true
-                                btnRegister.text = "Register"
-
-                                Toast.makeText(
-                                    this,
+                                showMessage(
                                     task.exception?.localizedMessage
-                                        ?: "Registration failed. Please try again.",
-                                    Toast.LENGTH_LONG
-                                ).show()
+                                        ?: "Registration failed. Please try again."
+                                )
                             }
                         }
                 }
             }
         }
+    }
+
+    private fun finishRegistrationButton(button: Button) {
+        button.isEnabled = true
+        button.text = "Register"
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 }

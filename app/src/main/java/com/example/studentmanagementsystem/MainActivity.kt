@@ -1,4 +1,3 @@
-
 package com.example.studentmanagementsystem
 
 import android.content.Intent
@@ -12,10 +11,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
+    private lateinit var db: FirebaseFirestore
 
     private val preferences by lazy {
         getSharedPreferences("EduTrackPreferences", MODE_PRIVATE)
@@ -26,8 +27,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_login)
 
         auth = FirebaseAuth.getInstance()
+        db = FirebaseFirestore.getInstance()
 
-        // Connect UI elements
         val etEmail = findViewById<EditText>(R.id.etEmail)
         val etPassword = findViewById<EditText>(R.id.etPassword)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
@@ -36,24 +37,17 @@ class MainActivity : AppCompatActivity() {
         val tvCreateAccount = findViewById<TextView>(R.id.tvCreateAccount)
         val tvContactAdmin = findViewById<TextView>(R.id.tvContactAdmin)
 
-        // Restore Remember Me preference
         cbRememberMe.isChecked =
             preferences.getBoolean("remember_me", false)
 
         if (cbRememberMe.isChecked) {
-            etEmail.setText(
-                preferences.getString("saved_email", "")
-            )
+            etEmail.setText(preferences.getString("saved_email", ""))
         }
 
-        // Registration navigation
         tvCreateAccount.setOnClickListener {
-            startActivity(
-                Intent(this, RegisterActivity::class.java)
-            )
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
 
-        // Contact Administrator
         tvContactAdmin.setOnClickListener {
             val emailIntent = Intent(
                 Intent.ACTION_SENDTO,
@@ -72,7 +66,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Forgot Password
         tvForgotPassword.setOnClickListener {
 
             val email = etEmail.text.toString().trim()
@@ -97,9 +90,7 @@ class MainActivity : AppCompatActivity() {
                     tvForgotPassword.isEnabled = true
 
                     if (task.isSuccessful) {
-                        showMessage(
-                            "Password reset email sent. Check your inbox."
-                        )
+                        showMessage("Password reset email sent. Check your inbox.")
                     } else {
                         showMessage(
                             task.exception?.localizedMessage
@@ -109,7 +100,6 @@ class MainActivity : AppCompatActivity() {
                 }
         }
 
-        // Firebase Login
         btnLogin.setOnClickListener {
 
             val email = etEmail.text.toString().trim()
@@ -132,8 +122,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 password.length < 6 -> {
-                    etPassword.error =
-                        "Password must be at least 6 characters"
+                    etPassword.error = "Password must be at least 6 characters"
                     etPassword.requestFocus()
                 }
 
@@ -145,41 +134,78 @@ class MainActivity : AppCompatActivity() {
                     auth.signInWithEmailAndPassword(email, password)
                         .addOnCompleteListener { task ->
 
-                            btnLogin.isEnabled = true
-                            btnLogin.text = "Login"
-
                             if (task.isSuccessful) {
 
-                                // Save or clear Remember Me details
-                                preferences.edit()
-                                    .putBoolean(
-                                        "remember_me",
-                                        cbRememberMe.isChecked
-                                    )
-                                    .putString(
-                                        "saved_email",
-                                        if (cbRememberMe.isChecked) {
-                                            email
-                                        } else {
-                                            ""
+                                val user = auth.currentUser
+
+                                if (user == null) {
+                                    resetLoginButton(btnLogin)
+                                    showMessage("Unable to load account details.")
+                                    return@addOnCompleteListener
+                                }
+
+                                db.collection("users")
+                                    .document(user.uid)
+                                    .get()
+                                    .addOnSuccessListener { document ->
+
+                                        if (!document.exists()) {
+                                            auth.signOut()
+                                            resetLoginButton(btnLogin)
+                                            showMessage(
+                                                "User profile not found. Please contact the administrator."
+                                            )
+                                            return@addOnSuccessListener
                                         }
-                                    )
-                                    .apply()
 
-                                showMessage(
-                                    "Login successful! Welcome to EduTrack."
-                                )
+                                        val role = document.getString("role")
 
-                                // Open Student List
-                                val intent = Intent(
-                                    this,
-                                    StudentListActivity::class.java
-                                )
+                                        when (role) {
 
-                                startActivity(intent)
-                                finish()
+                                            "student" -> {
+                                                saveRememberMe(
+                                                    email,
+                                                    cbRememberMe.isChecked
+                                                )
+
+                                                openDashboard(
+                                                    StudentDashboardActivity::class.java
+                                                )
+                                            }
+
+                                            "admin" -> {
+                                                saveRememberMe(
+                                                    email,
+                                                    cbRememberMe.isChecked
+                                                )
+
+                                                openDashboard(
+                                                    AdminDashboardActivity::class.java
+                                                )
+                                            }
+
+                                            else -> {
+                                                auth.signOut()
+                                                resetLoginButton(btnLogin)
+                                                showMessage(
+                                                    "Invalid account role. Please contact the administrator."
+                                                )
+                                            }
+                                        }
+                                    }
+                                    .addOnFailureListener { exception ->
+                                        auth.signOut()
+                                        resetLoginButton(btnLogin)
+
+                                        showMessage(
+                                            exception.localizedMessage
+                                                ?: "Unable to verify your account role."
+                                        )
+                                    }
 
                             } else {
+                                resetLoginButton(btnLogin)
+
                                 showMessage(
                                     task.exception?.localizedMessage
                                         ?: "Login failed. Please check your credentials."
@@ -191,11 +217,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun saveRememberMe(email: String, remember: Boolean) {
+        preferences.edit()
+            .putBoolean("remember_me", remember)
+            .putString(
+                "saved_email",
+                if (remember) email else ""
+            )
+            .apply()
+    }
+
+    private fun resetLoginButton(button: Button) {
+        button.isEnabled = true
+        button.text = "Login"
+    }
+
+    private fun openDashboard(activity: Class<*>) {
+        val intent = Intent(this, activity)
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+        startActivity(intent)
+        finish()
+    }
+
     private fun showMessage(message: String) {
-        Toast.makeText(
-            this,
-            message,
-            Toast.LENGTH_LONG
-        ).show()
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 }
