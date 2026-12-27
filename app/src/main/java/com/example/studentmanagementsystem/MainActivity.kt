@@ -53,10 +53,7 @@ class MainActivity : AppCompatActivity() {
                 Intent.ACTION_SENDTO,
                 Uri.parse("mailto:admin@edutrack.com")
             ).apply {
-                putExtra(
-                    Intent.EXTRA_SUBJECT,
-                    "EduTrack Support Request"
-                )
+                putExtra(Intent.EXTRA_SUBJECT, "EduTrack Support Request")
             }
 
             try {
@@ -70,14 +67,10 @@ class MainActivity : AppCompatActivity() {
 
             val email = etEmail.text.toString().trim()
 
-            if (email.isEmpty()) {
-                etEmail.error = "Please enter your email address"
-                etEmail.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                etEmail.error = "Please enter a valid email address"
+            if (email.isEmpty() ||
+                !Patterns.EMAIL_ADDRESS.matcher(email).matches()
+            ) {
+                etEmail.error = "Enter a valid email address"
                 etEmail.requestFocus()
                 return@setOnClickListener
             }
@@ -90,7 +83,7 @@ class MainActivity : AppCompatActivity() {
                     tvForgotPassword.isEnabled = true
 
                     if (task.isSuccessful) {
-                        showMessage("Password reset email sent. Check your inbox.")
+                        showMessage("Password reset email sent.")
                     } else {
                         showMessage(
                             task.exception?.localizedMessage
@@ -112,7 +105,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
-                    etEmail.error = "Please enter a valid email"
+                    etEmail.error = "Enter a valid email address"
                     etEmail.requestFocus()
                 }
 
@@ -134,83 +127,85 @@ class MainActivity : AppCompatActivity() {
                     auth.signInWithEmailAndPassword(email, password)
                         .addOnCompleteListener { task ->
 
-                            if (task.isSuccessful) {
+                            if (!task.isSuccessful) {
+                                resetLoginButton(btnLogin)
+                                showMessage(
+                                    task.exception?.localizedMessage
+                                        ?: "Login failed."
+                                )
+                                return@addOnCompleteListener
+                            }
 
-                                val user = auth.currentUser
+                            val user = auth.currentUser
 
-                                if (user == null) {
-                                    resetLoginButton(btnLogin)
-                                    showMessage("Unable to load account details.")
-                                    return@addOnCompleteListener
-                                }
+                            if (user == null) {
+                                resetLoginButton(btnLogin)
+                                showMessage("Unable to load account details.")
+                                return@addOnCompleteListener
+                            }
 
-                                db.collection("users")
-                                    .document(user.uid)
-                                    .get()
-                                    .addOnSuccessListener { document ->
+                            db.collection("users")
+                                .document(user.uid)
+                                .get()
+                                .addOnSuccessListener { document ->
 
-                                        if (!document.exists()) {
+                                    if (!document.exists()) {
+                                        auth.signOut()
+                                        resetLoginButton(btnLogin)
+                                        showMessage(
+                                            "User profile not found. Contact the administrator."
+                                        )
+                                        return@addOnSuccessListener
+                                    }
+
+                                    val role = document.getString("role")
+                                        ?.trim()
+                                        ?.lowercase()
+
+                                    when (role) {
+
+                                        "student" -> {
+                                            saveRememberMe(
+                                                email,
+                                                cbRememberMe.isChecked
+                                            )
+
+                                            openDashboard(
+                                                StudentDashboardActivity::class.java
+                                            )
+                                        }
+
+                                        "admin" -> {
+                                            saveRememberMe(
+                                                email,
+                                                cbRememberMe.isChecked
+                                            )
+
+                                            openDashboard(
+                                                AdminDashboardActivity::class.java
+                                            )
+                                        }
+
+                                        else -> {
                                             auth.signOut()
                                             resetLoginButton(btnLogin)
                                             showMessage(
-                                                "User profile not found. Please contact the administrator."
+                                                "Invalid account role. Expected student or admin."
                                             )
-                                            return@addOnSuccessListener
-                                        }
-
-                                        val role = document.getString("role")
-
-                                        when (role) {
-
-                                            "student" -> {
-                                                saveRememberMe(
-                                                    email,
-                                                    cbRememberMe.isChecked
-                                                )
-
-                                                openDashboard(
-                                                    StudentDashboardActivity::class.java
-                                                )
-                                            }
-
-                                            "admin" -> {
-                                                saveRememberMe(
-                                                    email,
-                                                    cbRememberMe.isChecked
-                                                )
-
-                                                openDashboard(
-                                                    AdminDashboardActivity::class.java
-                                                )
-                                            }
-
-                                            else -> {
-                                                auth.signOut()
-                                                resetLoginButton(btnLogin)
-                                                showMessage(
-                                                    "Invalid account role. Please contact the administrator."
-                                                )
-                                            }
                                         }
                                     }
-                                    .addOnFailureListener { exception ->
-                                        auth.signOut()
-                                        resetLoginButton(btnLogin)
+                                }
+                                .addOnFailureListener { exception ->
 
-                                        showMessage(
-                                            exception.localizedMessage
-                                                ?: "Unable to verify your account role."
-                                        )
-                                    }
+                                    auth.signOut()
+                                    resetLoginButton(btnLogin)
 
-                            } else {
-                                resetLoginButton(btnLogin)
-
-                                showMessage(
-                                    task.exception?.localizedMessage
-                                        ?: "Login failed. Please check your credentials."
-                                )
-                            }
+                                    showMessage(
+                                        "Unable to read Firestore profile: " +
+                                                (exception.localizedMessage
+                                                    ?: "Permission denied")
+                                    )
+                                }
                         }
                 }
             }
@@ -220,10 +215,7 @@ class MainActivity : AppCompatActivity() {
     private fun saveRememberMe(email: String, remember: Boolean) {
         preferences.edit()
             .putBoolean("remember_me", remember)
-            .putString(
-                "saved_email",
-                if (remember) email else ""
-            )
+            .putString("saved_email", if (remember) email else "")
             .apply()
     }
 
@@ -234,8 +226,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun openDashboard(activity: Class<*>) {
         val intent = Intent(this, activity)
+
         intent.flags =
-            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
 
         startActivity(intent)
         finish()
