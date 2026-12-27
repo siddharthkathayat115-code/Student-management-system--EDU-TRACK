@@ -150,6 +150,7 @@ class StudentDashboardActivity : AppCompatActivity() {
                 }
 
                 val items = documents.documents.mapIndexed { index, document ->
+
                     val itemTitle =
                         document.getString("title")
                             ?: document.getString("courseName")
@@ -160,22 +161,34 @@ class StudentDashboardActivity : AppCompatActivity() {
                     val description =
                         document.getString("description") ?: ""
 
-                    val date =
+                    val date = if (collection == "assignments") {
+                        document.getString("dueDate")
+                            ?: document.getString("date")
+                            ?: ""
+                    } else {
                         document.getString("date")
                             ?: document.getString("dueDate")
                             ?: ""
+                    }
 
                     val status =
                         document.getString("status") ?: ""
 
                     buildString {
                         append(itemTitle)
+
                         if (description.isNotBlank()) {
                             append("\n$description")
                         }
+
                         if (date.isNotBlank()) {
-                            append("\nDate: $date")
+                            val dateLabel =
+                                if (collection == "assignments") "Due Date"
+                                else "Date"
+
+                            append("\n$dateLabel: $date")
                         }
+
                         if (status.isNotBlank()) {
                             append("\nStatus: $status")
                         }
@@ -207,6 +220,7 @@ class StudentDashboardActivity : AppCompatActivity() {
                 }
 
                 val notices = documents.documents.mapIndexed { index, document ->
+
                     val title =
                         document.getString("title") ?: "Notice ${index + 1}"
 
@@ -219,9 +233,11 @@ class StudentDashboardActivity : AppCompatActivity() {
 
                     buildString {
                         append(title)
+
                         if (message.isNotBlank()) {
                             append("\n$message")
                         }
+
                         if (date.isNotBlank()) {
                             append("\nDate: $date")
                         }
@@ -252,6 +268,7 @@ class StudentDashboardActivity : AppCompatActivity() {
         intent.flags =
             Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TASK
+
         startActivity(intent)
         finish()
     }
