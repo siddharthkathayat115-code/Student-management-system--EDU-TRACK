@@ -44,8 +44,7 @@
             android:textColor="#172B4D"
             android:textSize="23sp"
             android:textStyle="bold"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp"
+            android:layout_marginHorizontal="20dp"
             android:layout_marginTop="24dp" />
 
         <TextView
@@ -138,14 +137,28 @@
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📚  My Courses"
-                android:textColor="#172B4D"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:padding="20dp" />
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📚  My Courses"
+                    android:textColor="#172B4D"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="View your assigned courses and details."
+                    android:textColor="#778399"
+                    android:textSize="13sp"
+                    android:layout_marginTop="5dp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
@@ -157,14 +170,28 @@
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📅  Attendance"
-                android:textColor="#172B4D"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:padding="20dp" />
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📅  Attendance"
+                    android:textColor="#172B4D"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Check your attendance records."
+                    android:textColor="#778399"
+                    android:textSize="13sp"
+                    android:layout_marginTop="5dp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
@@ -176,14 +203,28 @@
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📝  Assignments"
-                android:textColor="#172B4D"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:padding="20dp" />
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📝  Assignments"
+                    android:textColor="#172B4D"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="View your assignments and submission deadlines."
+                    android:textColor="#778399"
+                    android:textSize="13sp"
+                    android:layout_marginTop="5dp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
@@ -195,14 +236,28 @@
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📢  Notices"
-                android:textColor="#172B4D"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:padding="20dp" />
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📢  Notices &amp; Announcements"
+                    android:textColor="#172B4D"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Read important announcements from the administration."
+                    android:textColor="#778399"
+                    android:textSize="13sp"
+                    android:layout_marginTop="5dp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
