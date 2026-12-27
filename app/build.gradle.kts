@@ -35,6 +35,7 @@ android {
 }
 
 dependencies {
+    implementation("com.google.firebase:firebase-functions")
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
