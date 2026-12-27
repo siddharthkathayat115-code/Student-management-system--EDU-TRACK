@@ -80,7 +80,6 @@
             android:layout_marginStart="20dp"
             android:layout_marginEnd="20dp">
 
-            <!-- Total Students -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="115dp"
@@ -116,7 +115,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Registered Users -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="115dp"
@@ -210,6 +208,28 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Manage Courses - NEW -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardManageCourses"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="1dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Manage Courses"
+                android:textColor="#172B4D"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:padding="20dp" />
+
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Attendance -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardAttendanceAdmin"
@@ -268,5 +288,4 @@
             app:backgroundTint="#D94848" />
 
     </LinearLayout>
-
 </ScrollView>
