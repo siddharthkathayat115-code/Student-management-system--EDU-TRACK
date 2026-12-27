@@ -2,6 +2,7 @@ package com.example.studentmanagementsystem
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -11,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
@@ -39,23 +41,24 @@ class AdminDashboardActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvWelcomeAdmin).text =
             "Welcome, ${user.displayName ?: "Administrator"}!"
 
-        val tvStudents = findViewById<TextView>(R.id.tvTotalStudents)
-        val tvUsers = findViewById<TextView>(R.id.tvTotalUsers)
-
-        loadStatistics(tvStudents, tvUsers)
+        loadStatistics(
+            findViewById(R.id.tvTotalStudents),
+            findViewById(R.id.tvTotalUsers)
+        )
 
         findViewById<ViewGroup>(R.id.cardManageStudents)
             .setOnClickListener {
-                startActivity(
-                    Intent(this, StudentListActivity::class.java)
-                )
+                startActivity(Intent(this, StudentListActivity::class.java))
             }
 
         findViewById<ViewGroup>(R.id.cardAddStudent)
             .setOnClickListener {
-                startActivity(
-                    Intent(this, AddStudentActivity::class.java)
-                )
+                startActivity(Intent(this, AddStudentActivity::class.java))
+            }
+
+        findViewById<ViewGroup>(R.id.cardManageCourses)
+            .setOnClickListener {
+                openCoursesManagement()
             }
 
         findViewById<ViewGroup>(R.id.cardAttendanceAdmin)
@@ -79,8 +82,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         studentsView: TextView,
         usersView: TextView
     ) {
-        db.collection("students")
-            .get()
+        db.collection("students").get()
             .addOnSuccessListener {
                 studentsView.text = it.size().toString()
             }
@@ -88,8 +90,7 @@ class AdminDashboardActivity : AppCompatActivity() {
                 studentsView.text = "--"
             }
 
-        db.collection("users")
-            .get()
+        db.collection("users").get()
             .addOnSuccessListener {
                 usersView.text = it.size().toString()
             }
@@ -98,11 +99,40 @@ class AdminDashboardActivity : AppCompatActivity() {
             }
     }
 
-    // ATTENDANCE MANAGEMENT
+    // ================= COURSES MANAGEMENT =================
 
-    private fun openAttendanceManagement() {
-        db.collection("students")
-            .get()
+    private fun openCoursesManagement() {
+        db.collection("courses").get()
+            .addOnSuccessListener { documents ->
+
+                val courses = documents.documents
+
+                val courseNames = courses.mapIndexed { index, course ->
+                    course.getString("courseName")
+                        ?: course.getString("title")
+                        ?: "Course ${index + 1}"
+                }.toTypedArray()
+
+                AlertDialog.Builder(this)
+                    .setTitle("Manage Courses")
+                    .setItems(courseNames) { _, position ->
+                        showCourseDetails(courses[position])
+                    }
+                    .setPositiveButton("Add Course") { _, _ ->
+                        selectStudentForCourse()
+                    }
+                    .setNegativeButton("Close", null)
+                    .show()
+            }
+            .addOnFailureListener { exception ->
+                showMessage(
+                    "Unable to load courses: ${exception.localizedMessage}"
+                )
+            }
+    }
+
+    private fun selectStudentForCourse() {
+        db.collection("students").get()
             .addOnSuccessListener { documents ->
 
                 if (documents.isEmpty) {
@@ -125,23 +155,238 @@ class AdminDashboardActivity : AppCompatActivity() {
                 AlertDialog.Builder(this)
                     .setTitle("Select Student")
                     .setItems(studentNames) { _, position ->
-                        val selectedStudent = students[position]
-                        openAttendanceForm(selectedStudent)
+                        val student = students[position]
+                        val email = student.getString("email") ?: ""
+
+                        if (email.isBlank()) {
+                            showMessage("Student email is missing.")
+                        } else {
+                            openAddCourseForm(student)
+                        }
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
             }
             .addOnFailureListener { exception ->
                 showMessage(
-                    "Unable to load students: " +
-                            (exception.localizedMessage ?: "")
+                    "Unable to load students: ${exception.localizedMessage}"
                 )
             }
     }
 
-    private fun openAttendanceForm(
-        student: com.google.firebase.firestore.DocumentSnapshot
+    private fun openAddCourseForm(student: DocumentSnapshot) {
+
+        val studentName = student.getString("fullName")
+            ?: student.getString("name")
+            ?: "Student"
+
+        val studentEmail = student.getString("email") ?: ""
+
+        val courseNameInput = EditText(this).apply {
+            hint = "Course name"
+            setSingleLine(true)
+        }
+
+        val courseCodeInput = EditText(this).apply {
+            hint = "Course code"
+            setSingleLine(true)
+        }
+
+        val descriptionInput = EditText(this).apply {
+            hint = "Course description"
+            minLines = 3
+            gravity = Gravity.TOP
+        }
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 16, 48, 8)
+
+            addView(courseNameInput)
+            addView(courseCodeInput)
+
+            addView(
+                descriptionInput,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Assign Course to $studentName")
+            .setMessage(studentEmail)
+            .setView(container)
+            .setPositiveButton("Assign", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+            .apply {
+                setOnShowListener {
+                    getButton(AlertDialog.BUTTON_POSITIVE)
+                        .setOnClickListener {
+
+                            val courseName =
+                                courseNameInput.text.toString().trim()
+
+                            val courseCode =
+                                courseCodeInput.text.toString().trim()
+
+                            val description =
+                                descriptionInput.text.toString().trim()
+
+                            if (courseName.isEmpty()) {
+                                courseNameInput.error =
+                                    "Enter course name"
+                                return@setOnClickListener
+                            }
+
+                            if (courseCode.isEmpty()) {
+                                courseCodeInput.error =
+                                    "Enter course code"
+                                return@setOnClickListener
+                            }
+
+                            saveCourse(
+                                courseName,
+                                courseCode,
+                                description,
+                                studentName,
+                                studentEmail
+                            )
+
+                            dismiss()
+                        }
+                }
+                show()
+            }
+    }
+
+    private fun saveCourse(
+        courseName: String,
+        courseCode: String,
+        description: String,
+        studentName: String,
+        studentEmail: String
     ) {
+        val date = SimpleDateFormat(
+            "yyyy-MM-dd",
+            Locale.getDefault()
+        ).format(Date())
+
+        val course = hashMapOf(
+            "courseName" to courseName,
+            "title" to courseName,
+            "courseCode" to courseCode,
+            "description" to description,
+            "studentName" to studentName,
+            "studentEmail" to studentEmail,
+            "date" to date,
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+
+        db.collection("courses")
+            .add(course)
+            .addOnSuccessListener {
+                showMessage("Course assigned to $studentName successfully.")
+            }
+            .addOnFailureListener { exception ->
+                showMessage(
+                    "Unable to assign course: ${exception.localizedMessage}"
+                )
+            }
+    }
+
+    private fun showCourseDetails(course: DocumentSnapshot) {
+
+        val name = course.getString("courseName")
+            ?: course.getString("title")
+            ?: "Course"
+
+        val code = course.getString("courseCode") ?: ""
+        val description = course.getString("description") ?: ""
+        val student = course.getString("studentName") ?: ""
+        val email = course.getString("studentEmail") ?: ""
+        val date = course.getString("date") ?: ""
+
+        val details = """
+            Course: $name
+            Course Code: $code
+
+            Description:
+            $description
+
+            Assigned Student: $student
+            Student Email: $email
+
+            Date: $date
+        """.trimIndent()
+
+        AlertDialog.Builder(this)
+            .setTitle(name)
+            .setMessage(details)
+            .setPositiveButton("Delete") { _, _ ->
+                AlertDialog.Builder(this)
+                    .setTitle("Delete Course?")
+                    .setMessage("Are you sure you want to delete this course?")
+                    .setPositiveButton("Delete") { _, _ ->
+                        course.reference.delete()
+                            .addOnSuccessListener {
+                                showMessage("Course deleted successfully.")
+                            }
+                            .addOnFailureListener { exception ->
+                                showMessage(
+                                    "Delete failed: ${exception.localizedMessage}"
+                                )
+                            }
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    // ================= ATTENDANCE MANAGEMENT =================
+
+    private fun openAttendanceManagement() {
+        db.collection("students").get()
+            .addOnSuccessListener { documents ->
+
+                if (documents.isEmpty) {
+                    showMessage("No students found. Add students first.")
+                    return@addOnSuccessListener
+                }
+
+                val students = documents.documents
+
+                val studentNames = students.map { student ->
+                    val name = student.getString("fullName")
+                        ?: student.getString("name")
+                        ?: "Student"
+
+                    val email = student.getString("email") ?: ""
+
+                    "$name ($email)"
+                }.toTypedArray()
+
+                AlertDialog.Builder(this)
+                    .setTitle("Select Student")
+                    .setItems(studentNames) { _, position ->
+                        openAttendanceForm(students[position])
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+            .addOnFailureListener { exception ->
+                showMessage(
+                    "Unable to load students: ${exception.localizedMessage}"
+                )
+            }
+    }
+
+    private fun openAttendanceForm(student: DocumentSnapshot) {
+
         val email = student.getString("email") ?: ""
 
         if (email.isBlank()) {
@@ -161,13 +406,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 20, 48, 8)
-            addView(
-                subjectInput,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
+            addView(subjectInput)
         }
 
         AlertDialog.Builder(this)
@@ -190,11 +429,7 @@ class AdminDashboardActivity : AppCompatActivity() {
                             }
 
                             dismiss()
-                            chooseAttendanceStatus(
-                                name,
-                                email,
-                                subject
-                            )
+                            chooseAttendanceStatus(name, email, subject)
                         }
                 }
                 show()
@@ -211,8 +446,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Mark Attendance")
             .setItems(statuses) { _, position ->
-                val status = statuses[position]
-                saveAttendance(name, email, subject, status)
+                saveAttendance(name, email, subject, statuses[position])
             }
             .setNegativeButton("Cancel", null)
             .show()
@@ -241,30 +475,25 @@ class AdminDashboardActivity : AppCompatActivity() {
         db.collection("attendance")
             .add(attendance)
             .addOnSuccessListener {
-                showMessage(
-                    "$name marked $status successfully."
-                )
+                showMessage("$name marked $status successfully.")
             }
             .addOnFailureListener { exception ->
                 showMessage(
-                    "Unable to save attendance: " +
-                            (exception.localizedMessage ?: "")
+                    "Unable to save attendance: ${exception.localizedMessage}"
                 )
             }
     }
 
-    // NOTICES AND ANNOUNCEMENTS
+    // ================= NOTICES MANAGEMENT =================
 
     private fun openNoticesManagement() {
-        db.collection("notices")
-            .get()
+        db.collection("notices").get()
             .addOnSuccessListener { documents ->
 
                 val notices = documents.documents
 
                 val noticeTitles = notices.mapIndexed { index, notice ->
-                    notice.getString("title")
-                        ?: "Notice ${index + 1}"
+                    notice.getString("title") ?: "Notice ${index + 1}"
                 }.toTypedArray()
 
                 AlertDialog.Builder(this)
@@ -280,13 +509,13 @@ class AdminDashboardActivity : AppCompatActivity() {
             }
             .addOnFailureListener { exception ->
                 showMessage(
-                    "Unable to load notices: " +
-                            (exception.localizedMessage ?: "")
+                    "Unable to load notices: ${exception.localizedMessage}"
                 )
             }
     }
 
     private fun createNotice() {
+
         val titleInput = EditText(this).apply {
             hint = "Notice title"
             setSingleLine(true)
@@ -295,30 +524,14 @@ class AdminDashboardActivity : AppCompatActivity() {
         val messageInput = EditText(this).apply {
             hint = "Write announcement here"
             minLines = 3
-            gravity = android.view.Gravity.TOP
+            gravity = Gravity.TOP
         }
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 16, 48, 8)
-
-            addView(
-                titleInput,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
-
-            addView(
-                messageInput,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    topMargin = 16
-                }
-            )
+            addView(titleInput)
+            addView(messageInput)
         }
 
         AlertDialog.Builder(this)
@@ -331,6 +544,7 @@ class AdminDashboardActivity : AppCompatActivity() {
                 setOnShowListener {
                     getButton(AlertDialog.BUTTON_POSITIVE)
                         .setOnClickListener {
+
                             val title =
                                 titleInput.text.toString().trim()
 
@@ -356,6 +570,7 @@ class AdminDashboardActivity : AppCompatActivity() {
     }
 
     private fun publishNotice(title: String, message: String) {
+
         val date = SimpleDateFormat(
             "yyyy-MM-dd",
             Locale.getDefault()
@@ -375,15 +590,13 @@ class AdminDashboardActivity : AppCompatActivity() {
             }
             .addOnFailureListener { exception ->
                 showMessage(
-                    "Unable to publish notice: " +
-                            (exception.localizedMessage ?: "")
+                    "Unable to publish notice: ${exception.localizedMessage}"
                 )
             }
     }
 
-    private fun showNoticeDetails(
-        notice: com.google.firebase.firestore.DocumentSnapshot
-    ) {
+    private fun showNoticeDetails(notice: DocumentSnapshot) {
+
         val title = notice.getString("title") ?: "Notice"
         val message = notice.getString("message")
             ?: notice.getString("description")
@@ -404,8 +617,7 @@ class AdminDashboardActivity : AppCompatActivity() {
                             }
                             .addOnFailureListener { exception ->
                                 showMessage(
-                                    "Delete failed: " +
-                                            (exception.localizedMessage ?: "")
+                                    "Delete failed: ${exception.localizedMessage}"
                                 )
                             }
                     }
@@ -416,12 +628,10 @@ class AdminDashboardActivity : AppCompatActivity() {
             .show()
     }
 
+    // ================= COMMON FUNCTIONS =================
+
     private fun showMessage(message: String) {
-        Toast.makeText(
-            this,
-            message,
-            Toast.LENGTH_LONG
-        ).show()
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     override fun onResume() {
