@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -19,7 +20,6 @@
             android:gravity="center_horizontal"
             android:padding="28dp">
 
-            <!-- EduTrack Logo -->
             <ImageView
                 android:layout_width="76dp"
                 android:layout_height="76dp"
@@ -29,7 +29,6 @@
                 android:src="@drawable/ic_graduation_cap"
                 android:contentDescription="EduTrack Logo" />
 
-            <!-- Application Name -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -40,7 +39,6 @@
                 android:textStyle="bold"
                 android:gravity="center" />
 
-            <!-- Registration Heading -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -51,7 +49,6 @@
                 android:textStyle="bold"
                 android:gravity="center" />
 
-            <!-- Subtitle -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -61,7 +58,7 @@
                 android:textSize="14sp"
                 android:gravity="center" />
 
-            <!-- Full Name Label -->
+            <!-- Full Name -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -71,7 +68,6 @@
                 android:textStyle="bold"
                 android:textSize="14sp" />
 
-            <!-- Full Name Field -->
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -93,7 +89,7 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Email Label -->
+            <!-- Email -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -103,7 +99,6 @@
                 android:textStyle="bold"
                 android:textSize="14sp" />
 
-            <!-- Email Field -->
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,7 +120,7 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Password Label -->
+            <!-- Password -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -135,7 +130,6 @@
                 android:textStyle="bold"
                 android:textSize="14sp" />
 
-            <!-- Password Field -->
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -158,7 +152,7 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Confirm Password Label -->
+            <!-- Confirm Password -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -168,7 +162,6 @@
                 android:textStyle="bold"
                 android:textSize="14sp" />
 
-            <!-- Confirm Password Field -->
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -187,6 +180,64 @@
                     android:hint="Confirm your password"
                     android:inputType="textPassword"
                     android:autofillHints="newPassword"
+                    android:padding="14dp" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Register As -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Register As"
+                android:textColor="#263F70"
+                android:textStyle="bold"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/rgRegisterRole"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+
+                <RadioButton
+                    android:id="@+id/rbRegisterStudent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Student"
+                    android:checked="true"
+                    android:buttonTint="#263F70" />
+
+                <RadioButton
+                    android:id="@+id/rbRegisterAdmin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="24dp"
+                    android:text="Admin"
+                    android:buttonTint="#263F70" />
+
+            </RadioGroup>
+
+            <!-- Admin Invitation Code -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilAdminInviteCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:boxBackgroundMode="outline"
+                app:boxCornerRadiusTopStart="8dp"
+                app:boxCornerRadiusTopEnd="8dp"
+                app:boxCornerRadiusBottomStart="8dp"
+                app:boxCornerRadiusBottomEnd="8dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etAdminInviteCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Enter Admin invitation code"
+                    android:inputType="textPassword"
                     android:padding="14dp" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -215,7 +266,7 @@
                 android:gravity="center"
                 android:padding="10dp" />
 
-        </LinearLayout>
+        </LinearLayout>+
     </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
